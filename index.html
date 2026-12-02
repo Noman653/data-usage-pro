@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Usage Pro — Jazz Family Package</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Arial, sans-serif; }
+  body { background:#0b1220; color:#e2e8f0; min-height:100vh; }
+  header { background:linear-gradient(135deg,#06b6d4,#0369a1 60%,#1e3a8a); padding:24px 18px; text-align:center; }
+  header h1 { font-size:24px; letter-spacing:.5px; }
+  header p { font-size:13px; opacity:.92; margin-top:5px; }
+  .wrap { max-width:860px; margin:0 auto; padding:16px; }
+  .hero { background:linear-gradient(135deg,#164e63,#0c4a6e); border:1px solid #155e75; border-radius:16px; padding:18px; margin-bottom:14px; text-align:center; }
+  .ring { width:170px; height:170px; margin:6px auto; position:relative; }
+  .ring svg { transform:rotate(-90deg); }
+  .ring .c { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ring .c b { font-size:27px; color:#67e8f9; } .ring .c span { font-size:12px; color:#a5f3fc; }
+  .warn { display:none; border-radius:10px; padding:11px; font-size:14px; margin-bottom:14px; text-align:center; font-weight:600; }
+  .warn.mid { display:block; background:#713f12; color:#fde68a; border:1px solid #a16207; }
+  .warn.high { display:block; background:#7f1d1d; color:#fecaca; border:1px solid #b91c1c; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:14px; }
+  .stat { background:#111c30; border:1px solid #1e3a5f; border-radius:12px; padding:14px; text-align:center; }
+  .stat b { display:block; font-size:21px; color:#38bdf8; } .stat span { font-size:11px; color:#94a3b8; text-transform:uppercase; letter-spacing:.5px; }
+  .card { background:#111c30; border:1px solid #1e3a5f; border-radius:12px; padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:15px; margin-bottom:12px; color:#7dd3fc; }
+  canvas { width:100%; height:150px; }
+  form { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  label { font-size:12px; color:#94a3b8; display:block; margin-bottom:4px; }
+  input { width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0b1220; color:#e2e8f0; font-size:14px; }
+  .btn { background:#0284c7; color:#fff; border:none; padding:11px 18px; border-radius:8px; font-size:14px; cursor:pointer; font-weight:600; }
+  .btn:hover { background:#0369a1; } .btn.wa { background:#16a34a; } .btn.ghost { background:transparent; border:1px solid #475569; color:#cbd5e1; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:8px; border-bottom:1px solid #1e3a5f; text-align:left; } th { color:#7dd3fc; font-size:12px; text-transform:uppercase; }
+  .urdu { direction:rtl; text-align:right; font-size:16px; line-height:2; color:#fde68a; }
+  .del { background:none; border:none; color:#f87171; cursor:pointer; font-size:15px; }
+  footer { text-align:center; font-size:12px; color:#64748b; padding:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 Data Usage Pro</h1>
+  <p>Jazz Family Package V5 · Member Limit 40 GB · 30-Day Cycle</p>
+</header>
+<div class="wrap">
+  <div class="hero">
+    <div class="ring">
+      <svg width="170" height="170"><circle cx="85" cy="85" r="76" stroke="#164e63" stroke-width="13" fill="none"/><circle id="arc" cx="85" cy="85" r="76" stroke="#22d3ee" stroke-width="13" fill="none" stroke-linecap="round" stroke-dasharray="477.5" stroke-dashoffset="477.5"/></svg>
+      <div class="c"><b id="pct">0%</b><span id="usedTxt">0 GB used</span><span>of 40 GB</span></div>
+    </div>
+    <div style="font-size:13px;color:#a5f3fc">Package Day <b id="dayNo">1</b> of 30 · Remaining <b id="remGb">40 GB</b> · Daily Average <b id="avgGb">0 GB</b></div>
+    <div class="row" style="justify-content:center"><button class="btn" onclick="newPackage()">نیا پیکج شروع کریں</button></div>
+  </div>
+
+  <div id="warnBox" class="warn"></div>
+
+  <div class="stats">
+    <div class="stat"><b id="sToday">0 MB</b><span>Today</span></div>
+    <div class="stat"><b id="sWeek">0 GB</b><span>This Week</span></div>
+    <div class="stat"><b id="sMonth">0 GB</b><span>This Cycle</span></div>
+    <div class="stat"><b id="sLeft">30</b><span>Days Left</span></div>
+  </div>
+
+  <div class="card"><h2>Daily Usage — Last 14 Days</h2><canvas id="chart" width="800" height="150"></canvas></div>
+
+  <div class="card">
+    <h2>Add Today's Usage</h2>
+    <form>
+      <div><label>Date</label><input type="date" id="d"></div>
+      <div><label>Usage (MB)</label><input type="number" id="mb" min="0" placeholder="850"></div>
+      <div><label>Note (optional)</label><input type="text" id="note" placeholder="Videos, hotspot…"></div>
+    </form>
+    <div class="row"><button class="btn" onclick="add()">+ Add Usage</button>
+    <button class="btn ghost" onclick="window.print()">Print Report</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Usage History</h2>
+    <table><thead><tr><th>Date</th><th>Usage</th><th>Note</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>Share Report</h2>
+    <p style="font-size:13px;color:#94a3b8;margin-bottom:10px">Send your cycle report to the admin on WhatsApp.</p>
+    <button class="btn wa" onclick="shareWA()">Share Report on WhatsApp</button>
+    <div class="urdu" style="margin-top:14px">
+      محترم ایڈمن صاحب، میری اس پیکج کی رپورٹ حاضر ہے۔ براہ کرم دیکھ لیں، شکریہ۔
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Package Rules</h2>
+    <div class="urdu">
+      ہر ممبر کی حد 40 GB ہے۔ 85 فیصد استعمال پر وارننگ ملے گی، اور 100 فیصد مکمل ہونے پر رپورٹ کی بنیاد پر ممبر کو ہٹایا جا سکتا ہے۔ براہ کرم ہاٹ سپاٹ استعمال نہ کریں۔
+    </div>
+    <p style="font-size:13px;color:#94a3b8;margin-top:10px">Jazz Family Package V5: 200 GB Internet · 10,000 Jazz Minutes · 10,000 SMS · 5 Members · Per member average 40 GB, 2,000 minutes, 2,000 SMS.</p>
+  </div>
+</div>
+<footer>Data Usage Pro · by Noman Malik · Data saved in this browser only</footer>
+<script>
+  const LIMIT = 40*1024, KEY='dupro_v1';
+  let S = JSON.parse(localStorage.getItem(KEY)||'null');
+  if(!S){ const t=new Date(); const iso=d=>d.toISOString().slice(0,10);
+    S={start:iso(t), entries:[{date:iso(t), mb:620, note:'Sample entry — edit freely'}]}; save(); }
+  function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+  const sum = S.entries.reduce((a,e)=>a+ +e.mb,0);
+  function fmt(mb){ return mb>=1024 ? (mb/1024).toFixed(2)+' GB' : Math.round(mb)+' MB'; }
+  function render(){
+    const total = S.entries.reduce((a,e)=>a+ +e.mb,0);
+    const p = Math.min(100, total/LIMIT*100);
+    document.getElementById('pct').textContent = p.toFixed(1)+'%';
+    document.getElementById('usedTxt').textContent = fmt(total)+' used';
+    document.getElementById('remGb').textContent = fmt(Math.max(0, LIMIT-total));
+    document.getElementById('avgGb').textContent = fmt(S.entries.length? total/S.entries.length : 0);
+    document.getElementById('arc').style.strokeDashoffset = 477.5*(1-p/100);
+    document.getElementById('arc').style.stroke = p>=100?'#ef4444':(p>=85?'#f59e0b':'#22d3ee');
+    const day = Math.min(30, Math.floor((Date.now()-new Date(S.start))/864e5)+1);
+    document.getElementById('dayNo').textContent = day;
+    document.getElementById('sLeft').textContent = Math.max(0, 31-day);
+    const today = new Date().toISOString().slice(0,10);
+    document.getElementById('sToday').textContent = fmt(S.entries.filter(e=>e.date===today).reduce((a,e)=>a+ +e.mb,0));
+    const wk = Date.now()-7*864e5;
+    document.getElementById('sWeek').textContent = fmt(S.entries.filter(e=>new Date(e.date)>=wk).reduce((a,e)=>a+ +e.mb,0));
+    document.getElementById('sMonth').textContent = fmt(total);
+    const w = document.getElementById('warnBox');
+    if(p>=100){ w.className='warn high'; w.textContent='⚠ Limit reached: 40 GB complete. As per rules, the member may be removed on report basis.'; }
+    else if(p>=85){ w.className='warn mid'; w.textContent='⚠ Warning: 85% of your 40 GB limit is used. Please slow down.'; }
+    else { w.className='warn'; w.textContent=''; }
+    const tb=document.getElementById('tb'); tb.innerHTML='';
+    [...S.entries].sort((a,b)=>b.date.localeCompare(a.date)).forEach(e=>{
+      const i=S.entries.indexOf(e);
+      tb.innerHTML += `<tr><td>${e.date}</td><td>${fmt(+e.mb)}</td><td>${e.note||'—'}</td><td><button class="del" onclick="del(${i})">✕</button></td></tr>`;
+    });
+    draw();
+  }
+  function draw(){
+    const c=document.getElementById('chart'), x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height);
+    const days=[]; for(let i=13;i>=0;i--){ const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);
+      days.push(S.entries.filter(e=>e.date===d).reduce((a,e)=>a+ +e.mb,0)); }
+    const max=Math.max(1024,...days), bw=c.width/14;
+    days.forEach((v,i)=>{ const h=v/max*120; x.fillStyle = v>=1024?'#f59e0b':'#0ea5e9';
+      x.fillRect(i*bw+8, 140-h, bw-16, h); x.fillStyle='#94a3b8'; x.font='10px Arial';
+      x.fillText((v/1024).toFixed(1), i*bw+10, 132-h); });
+  }
+  function add(){ const mb=+document.getElementById('mb').value, d=document.getElementById('d').value;
+    if(!d||!mb){ alert('Please enter date and usage.'); return; }
+    S.entries.push({date:d, mb, note:document.getElementById('note').value}); save(); render(); }
+  function del(i){ if(confirm('Delete this entry?')){ S.entries.splice(i,1); save(); render(); } }
+  function newPackage(){ if(confirm('Start a new 30-day package? Current history will be cleared.')){
+    S={start:new Date().toISOString().slice(0,10), entries:[]}; save(); render(); } }
+  function shareWA(){ const total=S.entries.reduce((a,e)=>a+ +e.mb,0);
+    const msg=`Data Usage Report%0AUsed: ${fmt(total)} of 40 GB (${(total/LIMIT*100).toFixed(1)}%25)%0ARemaining: ${fmt(Math.max(0,LIMIT-total))}`;
+    window.open('https://wa.me/?text='+msg,'_blank'); }
+  document.getElementById('d').value = new Date().toISOString().slice(0,10);
+  render();
+</script>
+</body>
+</html>
